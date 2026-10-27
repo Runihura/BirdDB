@@ -1,2 +1,21 @@
+REQUIREMENTS:
+    DOCKER
+    DOCKER COMPOSE
+
 make your own .env file and edit the credentials
 cp .env.example .env
+
+COMPILE AND START SERVICES
+sudo docker compose --env-file .env -f database/compose.yaml up --build -d
+
+CHECK SERVICES
+sudo docker compose --env-file .env -f database/compose.yaml ps
+
+CHECK DB HEALTH ENDPOINT
+curl http://localhost:8080/api/health/db
+
+VIEW LOGS IN BACKEND
+sudo docker compose --env-file .env -f database/compose.yaml logs --tail=50 backend
+
+STOP APPLICATIONS
+sudo docker compose --env-file .env -f database/compose.yaml down
