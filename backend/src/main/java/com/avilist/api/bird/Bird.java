@@ -1,5 +1,9 @@
 package com.avilist.api.bird;
 
+/* Represents a bird record returned by the API.
+Each Bird object contains information retrieved from the database,
+including its scientific classification and conservation status.
+ */
 public record Bird(
     int birdId,
     String scientificName,
