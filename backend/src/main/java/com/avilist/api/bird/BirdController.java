@@ -1,6 +1,8 @@
 package com.avilist.api.bird;
 
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -26,4 +28,25 @@ public class BirdController {
 
         return repository.findAll(limit);
     }
+    @GetMapping("/{id}")
+public Bird getBirdById(@PathVariable int id) {
+
+    if (id < 1) {
+        throw new ResponseStatusException(
+            HttpStatus.BAD_REQUEST,
+            "Invalid bird ID"
+        );
+    }
+
+    Bird bird = repository.findById(id);
+
+    if (bird == null) {
+        throw new ResponseStatusException(
+            HttpStatus.NOT_FOUND,
+            "Bird not found"
+        );
+    }
+
+    return bird;
+}
 }
