@@ -1,9 +1,13 @@
 package com.avilist.api.bird;
 
+import java.net.URI;
+import java.util.List;
+
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.server.ResponseStatusException;
-
+import java.net.URI;
 import java.util.List;
 
 @RestController
@@ -48,5 +52,50 @@ public Bird getBirdById(@PathVariable int id) {
     }
 
     return bird;
+}
+@PostMapping
+public ResponseEntity<Bird> createBird(
+        @RequestBody CreateBirdRequest request)
+{
+    if (request.scientificName() == null
+            || request.scientificName().isBlank())
+    {
+        throw new ResponseStatusException(
+            HttpStatus.BAD_REQUEST,
+            "Scientific name is required"
+        );
+    }
+
+    if (request.genus() == null || request.genus().isBlank())
+    {
+        throw new ResponseStatusException(
+            HttpStatus.BAD_REQUEST,
+            "Genus is required"
+        );
+    }
+
+    try
+    {
+        int newId = repository.create(request);
+        Bird createdBird = repository.findById(newId);
+
+        return ResponseEntity
+            .created(URI.create("/api/birds/" + newId))
+            .body(createdBird);
+    }
+    catch (IllegalArgumentException e)
+    {
+        throw new ResponseStatusException(
+            HttpStatus.BAD_REQUEST,
+            e.getMessage()
+        );
+    }
+    catch (DuplicateKeyException e)
+    {
+        throw new ResponseStatusException(
+            HttpStatus.CONFLICT,
+            "A bird with that scientific name already exists"
+        );
+    }
 }
 }
